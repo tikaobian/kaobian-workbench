@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>安徽体育教师考编工作台</title>
+<style>
+/* ===== 全局 ===== */
+:root {
+  --primary: #1a365d;
+  --primary-light: #2a4a7f;
+  --accent: #ed8936;
+  --accent-light: #fbd38d;
+  --bg: #f7fafc;
+  --card: #ffffff;
+  --text: #2d3748;
+  --text-light: #718096;
+  --border: #e2e8f0;
+  --success: #48bb78;
+  --warning: #ecc94b;
+  --danger: #fc8181;
+  --sidebar-w: 220px;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-lg: 0 4px 14px rgba(0,0,0,.1);
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); line-height:1.6;
+  display:flex; min-height:100vh;
+}
+a { color: var(--primary); text-decoration:none; }
+button { cursor:pointer; font-family:inherit; }
+input, select, textarea { font-family:inherit; font-size:14px; }
+
+/* ===== 侧边栏 ===== */
+.sidebar {
+  width: var(--sidebar-w); background: var(--primary); color: #fff;
+  display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0;
+  z-index:100; transition: transform .3s;
+}
+.sidebar-header {
+  padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.sidebar-header h1 { font-size: 18px; font-weight:700; line-height:1.3; }
+.sidebar-header .subtitle { font-size:12px; opacity:.6; margin-top:4px; }
+.sidebar-nav { flex:1; padding:12px 0; overflow-y:auto; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:12px 20px;
+  color: rgba(255,255,255,.7); font-size:14px; transition:all .2s;
+  cursor:pointer; border:none; background:none; width:100%; text-align:left;
+}
+.nav-item:hover { background: rgba(255,255,255,.08); color:#fff; }
+.nav-item.active { background: rgba(255,255,255,.15); color:#fff; font-weight:600; }
+.nav-item .icon { font-size:18px; width:24px; text-align:center; }
+.sidebar-footer {
+  padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.1);
+  font-size:12px; opacity:.5;
+}
+
+/* ===== 主区域 ===== */
+.main {
+  margin-left: var(--sidebar-w); flex:1; display:flex; flex-direction:column;
+  min-height:100vh;
+}
+.topbar {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+}
+.topbar-left h2 { font-size:20px; font-weight:700; }
+.topbar-right { display:flex; align-items:center; gap:20px; font-size:14px; }
+.countdown { 
+  background: var(--accent-light); color: var(--primary); 
+  padding:6px 14px; border-radius:20px; font-weight:600; font-size:13px;
+}
+.clock { color: var(--text-light); font-variant-numeric:tabular-nums; }
+.hamburger { display:none; background:none; border:none; font-size:22px; color:var(--text); }
+
+.content { padding:24px 28px; flex:1; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* ===== 通用组件 ===== */
+.card {
+  background: var(--card); border-radius: var(--radius); 
+  box-shadow: var(--shadow); padding:20px; margin-bottom:20px;
+}
+.card-header {
+  font-size:16px; font-weight:700; margin-bottom:16px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.card-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:20px; }
+.stat-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding:18px; text-align:center;
+}
+.stat-value { font-size:32px; font-weight:700; color: var(--primary); }
+.stat-label { font-size:13px; color: var(--text-light); margin-top:4px; }
+.stat-icon { font-size:28px; margin-bottom:8px; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:6px; padding:8px 16px;
+  border-radius:8px; font-size:14px; font-weight:500; border:none;
+  transition: all .2s;
+}
+.btn-primary { background: var(--primary); color:#fff; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-accent { background: var(--accent); color:#fff; }
+.btn-accent:hover { opacity:.9; }
+.btn-outline { background: none; border:1px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding:4px 10px; font-size:12px; }
+.btn-danger { background: var(--danger); color:#fff; }
+.btn-danger:hover { opacity:.85; }
+.btn-success { background: var(--success); color:#fff; }
+.btn-success:hover { opacity:.85; }
+
+.input, .select, .textarea {
+  width:100%; padding:10px 14px; border:1px solid var(--border);
+  border-radius:8px; font-size:14px; transition:border .2s;
+  background: var(--bg);
+}
+.input:focus, .select:focus, .textarea:focus {
+  outline:none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,54,93,.1);
+}
+.textarea { min-height:100px; resize:vertical; }
+
+.tag {
+  display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px;
+  font-weight:500; margin:2px;
+}
+.tag-blue { background:#ebf4ff; color:#2b6cb0; }
+.tag-orange { background:#fffaf0; color:#c05621; }
+.tag-green { background:#f0fff4; color:#276749; }
+.tag-gray { background:#edf2f7; color:#4a5568; }
+
+.progress-bar {
+  height:8px; background: var(--border); border-radius:4px; overflow:hidden;
+}
+.progress-fill {
+  height:100%; border-radius:4px; transition:width .4s;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+}
+.progress-label { display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; }
+
+.modal-overlay {
+  position:fixed; top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,.4); z-index:200; display:flex;
+  align-items:center; justify-content:center;
+}
+.modal {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  padding:28px; max-width:560px; width:90%; max-height:80vh; overflow-y:auto;
+}
+.modal h3 { margin-bottom:20px; }
+.form-group { margin-bottom:14px; }
+.form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-light); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* ===== 计划模块 ===== */
+.subject-tabs { display:flex; gap:8px; margin-bottom:20px; }
+.subject-tab {
+  padding:8px 20px; border-radius:20px; border:1px solid var(--border);
+  background: var(--card); font-size:14px; font-weight:500; cursor:pointer;
+  transition:all .2s;
+}
+.subject-tab.active { background: var(--primary); color:#fff; border-color:var(--primary); }
+
+.chapter-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  margin-bottom:14px; overflow:hidden;
+}
+.chapter-header {
+  padding:14px 18px; display:flex; align-items:center; justify-content:space-between;
+  cursor:pointer; border-bottom:1px solid var(--border);
+}
+.chapter-header:hover { background: #f7fafc; }
+.chapter-header .title { font-weight:600; font-size:15px; }
+.chapter-header .meta { font-size:12px; color:var(--text-light); }
+.chapter-body { padding:0 18px 14px; }
+.chapter-body.collapsed { display:none; }
+.task-item {
+  display:flex; align-items:center; gap:10px; padding:8px 0;
+  border-bottom:1px solid var(--border);
+}
+.task-item:last-child { border-bottom:none; }
+.task-checkbox { width:18px; height:18px; cursor:pointer; accent-color: var(--success); }
+.task-title { flex:1; font-size:14px; }
+.task-title.done { text-decoration:line-through; color:var(--text-light); }
+.task-actions { display:flex; gap:4px; }
+.task-actions button { 
+  background:none; border:none; font-size:14px; padding:2px 6px;
+  color:var(--text-light); cursor:pointer; border-radius:4px;
+}
+.task-actions button:hover { background:var(--bg); color:var(--danger); }
+
+/* ===== 错题本 ===== */
+.wrongbook-tabs { display:flex; gap:8px; margin-bottom:20px; }
+.wb-tab {
+  padding:8px 20px; border-radius:20px; border:1px solid var(--border);
+  background: var(--card); font-size:14px; font-weight:500; cursor:pointer;
+}
+.wb-tab.active { background: var(--accent); color:#fff; border-color:var(--accent); }
+
+.wrong-item {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding:16px; margin-bottom:12px;
+}
+.wrong-item .question { font-weight:600; margin-bottom:8px; }
+.wrong-item .answer { font-size:13px; margin-bottom:4px; }
+.wrong-item .answer .correct { color: var(--success); }
+.wrong-item .answer .wrong { color: var(--danger); text-decoration:line-through; }
+.wrong-item .explanation { font-size:13px; color: var(--text-light); background:#f7fafc; padding:10px; border-radius:6px; margin-top:8px; }
+.wrong-item .meta-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+
+.filter-bar { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center; }
+.filter-bar select, .filter-bar input { width:auto; min-width:140px; }
+
+/* ===== 图表容器 ===== */
+.chart-container { text-align:center; padding:16px; }
+.chart-container svg { max-width:100%; }
+
+/* ===== 知识点 ===== */
+.knowledge-layout { display:grid; grid-template-columns:300px 1fr; gap:20px; height:calc(100vh - 160px); }
+.knowledge-list { overflow-y:auto; }
+.knowledge-item {
+  padding:14px; border-radius:8px; cursor:pointer; margin-bottom:8px;
+  border:1px solid var(--border); transition:all .2s;
+}
+.knowledge-item:hover { border-color:var(--primary); }
+.knowledge-item.selected { border-color:var(--primary); background:#ebf4ff; }
+.knowledge-item .title { font-weight:600; font-size:14px; margin-bottom:4px; }
+.knowledge-item .meta { font-size:12px; color:var(--text-light); }
+.knowledge-editor { overflow-y:auto; padding-left:10px; }
+
+/* ===== 日历 ===== */
+.calendar-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.calendar-nav button { background:none; border:none; font-size:20px; cursor:pointer; color:var(--text); padding:4px 12px; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+.calendar-day-header { text-align:center; font-size:12px; font-weight:600; color:var(--text-light); padding:8px 0; }
+.calendar-day {
+  aspect-ratio:1; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; border-radius:8px; cursor:pointer; font-size:14px;
+  position:relative; transition:background .2s;
+}
+.calendar-day:hover { background: var(--bg); }
+.calendar-day.other-month { color: var(--border); }
+.calendar-day.today { background: var(--primary); color:#fff; font-weight:700; }
+.calendar-day.has-events::after {
+  content:''; width:5px; height:5px; background:var(--accent); border-radius:50%;
+  position:absolute; bottom:4px;
+}
+.calendar-day.selected { outline:2px solid var(--accent); outline-offset:-2px; }
+
+/* ===== 响应式 ===== */
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.open { transform:translateX(0); }
+  .main { margin-left:0; }
+  .hamburger { display:block; }
+  .knowledge-layout { grid-template-columns:1fr; }
+  .card-grid { grid-template-columns:1fr; }
+}
+
+/* ===== 动画 ===== */
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.card, .stat-card { animation:fadeIn .3s ease; }
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* ===== 复习模式 ===== */
+.review-card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  padding:32px; max-width:700px; margin:0 auto;
+}
+.review-card .q-num { font-size:13px; color:var(--text-light); margin-bottom:12px; }
+.review-card .q-text { font-size:16px; font-weight:600; margin-bottom:20px; line-height:1.7; }
+.review-card .show-answer-btn { margin-top:16px; }
+.review-card .answer-reveal { margin-top:16px; padding:16px; background:#f7fafc; border-radius:8px; display:none; }
+.review-card .answer-reveal.show { display:block; }
+.review-actions { display:flex; gap:12px; justify-content:center; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h1>🏃 考编工作台</h1>
+    <div class="subtitle">安徽 · 体育教师</div>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-page="home"><span class="icon">📊</span> 仪表盘</button>
+    <button class="nav-item" data-page="plan"><span class="icon">📋</span> 备考计划</button>
+    <button class="nav-item" data-page="wrongbook"><span class="icon">✏️</span> 错题本</button>
+    <button class="nav-item" data-page="exam"><span class="icon">📝</span> 真题模考</button>
+    <button class="nav-item" data-page="knowledge"><span class="icon">📚</span> 知识点库</button>
+    <button class="nav-item" data-page="calendar"><span class="icon">🗓</span> 日程管理</button>
+    <button class="nav-item" data-page="settings"><span class="icon">⚙️</span> 设置</button>
+  </nav>
+  <div class="sidebar-footer">v1.0 · 为上岸而生</div>
+</aside>
+
+<!-- 主区域 -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <h2 id="pageTitle">仪表盘</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="countdown" id="countdown">距考试 -- 天</span>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+  </div>
+  <div class="content" id="content">
+    <!-- 页面内容由 JS 动态渲染 -->
+  </div>
+</div>
+
+<script>
+// ==================== 数据层 ====================
+const KEYS = {
+  plans: 'kaobian_plans',
+  wrongbook: 'kaobian_wrongbook',
+  exams: 'kaobian_exams',
+  knowledge: 'kaobian_knowledge',
+  events: 'kaobian_events',
+  settings: 'kaobian_settings',
+  wrongStats: 'kaobian_wrong_stats'
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch { return null; }
+}
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+function getPlans() { return load(KEYS.plans) || []; }
+function setPlans(d) { save(KEYS.plans, d); }
+function getWrongBook() { return load(KEYS.wrongbook) || []; }
+function setWrongBook(d) { save(KEYS.wrongbook, d); }
+function getExams() { return load(KEYS.exams) || []; }
+function setExams(d) { save(KEYS.exams, d); }
+function getKnowledge() { return load(KEYS.knowledge) || []; }
+function setKnowledge(d) { save(KEYS.knowledge, d); }
+function getEvents() { return load(KEYS.events) || []; }
+function setEvents(d) { save(KEYS.events, d); }
+function getSettings() { return load(KEYS.settings) || { examDate: '', examName: '安徽教师考编' }; }
+function setSettings(d) { save(KEYS.settings, d); }
+function getWrongStats() { return load(KEYS.wrongStats) || { totalDone: 0, totalCorrect: 0, dailyStats: {} }; }
+function setWrongStats(d) { save(KEYS.wrongStats, d); }
+
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+// ==================== 预置考编章节结构 ====================
+const SUBJECTS = {
+  jiaozong: {
+    name: '教育综合知识',
+    chapters: [
+      { id:'jz1', name:'教育学原理', items:[
+        '教育与教育学概述','教育与社会发展','教育与人的发展','教育目的','教育制度',
+        '课程','教学（上）','教学（下）','德育','班级管理与班主任工作','教育研究方法'
+      ]},
+      { id:'jz2', name:'教育心理学', items:[
+        '教育心理学概述','学生的心理发展与教育','学习理论','学习动机','学习迁移',
+        '知识的学习','技能的形成','学习策略','问题解决与创造性','态度与品德的形成'
+      ]},
+      { id:'jz3', name:'教育法律法规', items:[
+        '《教育法》','《义务教育法》','《教师法》','《未成年人保护法》','《教师资格条例》',
+        '《中小学教师职业道德规范》','教育政策与热点'
+      ]},
+      { id:'jz4', name:'新课程改革', items:[
+        '课程改革背景与目标','课程结构','课程标准','课程评价','课程管理','核心素养'
+      ]},
+      { id:'jz5', name:'教师职业道德', items:[
+        '教师职业道德概述','教师职业道德规范','教师职业行为','师德修养','师德评价'
+      ]}
+    ]
+  },
+  tiyu: {
+    name: '体育学科专业知识',
+    chapters: [
+      { id:'ty1', name:'运动解剖学', items:[
+        '人体基本结构','运动系统（骨骼、关节、肌肉）','消化系统','呼吸系统',
+        '心血管系统','神经系统','感觉器官','内分泌系统'
+      ]},
+      { id:'ty2', name:'运动生理学', items:[
+        '运动生理学基础','运动与能量代谢','运动与心血管功能','运动与呼吸功能',
+        '运动与神经系统','运动技能形成','身体素质生理学基础','运动性疲劳与恢复'
+      ]},
+      { id:'ty3', name:'体育保健学', items:[
+        '体育卫生','运动损伤与预防','运动性疾病','运动按摩','体育康复'
+      ]},
+      { id:'ty4', name:'学校体育学', items:[
+        '学校体育概述','体育课程','体育教学','课外体育活动','学校体育管理','体育教师'
+      ]},
+      { id:'ty5', name:'运动训练学', items:[
+        '运动训练原则','运动训练方法','体能训练','技战术训练','训练计划制定','运动员选材'
+      ]},
+      { id:'ty6', name:'体育心理学', items:[
+        '体育心理学概述','运动动机','运动中的认知过程','运动情绪与应激','运动团队心理'
+      ]},
+      { id:'ty7', name:'田径/球类/体操专项', items:[
+        '田径（跑跳投）','篮球','足球','排球','乒乓球','羽毛球','体操','武术'
+      ]}
+    ]
+  }
+};
+
+// ==================== 示例数据 ====================
+function initSampleData() {
+  if (!load(KEYS.plans)) {
+    const plans = [];
+    for (let subj of ['jiaozong','tiyu']) {
+      for (let ch of SUBJECTS[subj].chapters) {
+        plans.push({ id:genId(), subject:subj, chapterId:ch.id, chapterName:ch.name, tasks: ch.items.map(t=>({ id:genId(), title:t, done:false })) });
+      }
+    }
+    setPlans(plans);
+  }
+  if (!load(KEYS.wrongbook)) {
+    setWrongBook([
+      { id:genId(), subject:'jiaozong', chapter:'jz2', chapterName:'教育心理学', type:'单选',
+        question:'根据皮亚杰的认知发展理论，处于具体运算阶段的儿童（约7-11岁）的认知特征不包括？',
+        options:['A. 具有了可逆性思维','B. 能够进行群集运算','C. 获得了守恒概念','D. 能够进行抽象逻辑推理'],
+        correctAnswer:'D', yourAnswer:'C', explanation:'具体运算阶段儿童思维需要具体事物的支持，尚不能进行抽象逻辑推理。抽象逻辑推理是形式运算阶段（约11岁以后）的特征。',
+        source:'章节练习', mastered:false, date:new Date().toISOString().slice(0,10)
+      },
+      { id:genId(), subject:'tiyu', chapter:'ty1', chapterName:'运动解剖学', type:'单选',
+        question:'人体最大的关节是？',
+        options:['A. 肩关节','B. 膝关节','C. 髋关节','D. 肘关节'],
+        correctAnswer:'B', yourAnswer:'A', explanation:'膝关节是人体最大、最复杂的关节，由股骨下端、胫骨上端和髌骨构成。',
+        source:'真题', mastered:false, date:new Date().toISOString().slice(0,10)
+      }
+    ]);
+  }
+  if (!load(KEYS.wrongStats)) {
+    const stats = { totalDone: 45, totalCorrect: 32, dailyStats: {} };
+    const today = new Date().toISOString().slice(0,10);
+    stats.dailyStats[today] = { done:10, correct:7 };
+    const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+    stats.dailyStats[yesterday] = { done:8, correct:6 };
+    setWrongStats(stats);
+  }
+  if (!load(KEYS.exams)) {
+    setExams([
+      { id:genId(), subject:'jiaozong', name:'2025安徽统考教综真题', fullScore:120, score:86, duration:120, date:'2025-06-15', note:'客观题失分较多' },
+      { id:genId(), subject:'tiyu', name:'2025安徽统考体育真题', fullScore:120, score:92, duration:120, date:'2025-06-16', note:'专项知识需加强' }
+    ]);
+  }
+  if (!load(KEYS.knowledge)) {
+    setKnowledge([
+      { id:genId(), title:'《教育强国建设规划纲要（2024-2035）》要点', category:'教育时政',
+        tags:['教育强国','政策'], content:'# 纲要要点\n\n- 到2027年：教育强国建设取得重要阶段性成效\n- 到2035年：建成教育强国\n- 重点任务：\n  1. 立德树人\n  2. 基础教育扩优提质\n  3. 高等教育综合实力提升\n  4. 职业教育体系建设\n  5. 教育数字化战略', date:new Date().toISOString().slice(0,10) },
+      { id:genId(), title:'《体育法》（2023修订版）核心变化', category:'体育政策法规',
+        tags:['体育法','法律'], content:'# 核心变化\n\n1. **新增"体育产业"专章**\n2. **明确学校必须开齐开足体育课**\n3. 保障体育教师待遇\n4. 将全民健身战略写入法律\n5. 强化反兴奋剂条款', date:new Date().toISOString().slice(0,10) }
+    ]);
+  }
+  if (!load(KEYS.events)) {
+    const today = new Date().toISOString().slice(0,10);
+    setEvents([{ id:genId(), title:'教育学原理第1-3章学习', time:'08:00-10:00', date:today, subject:'jiaozong', note:'重点：教育的本质、教育与社会发展' }]);
+  }
+  if (!load(KEYS.settings)) {
+    setSettings({ examDate: '2027-03-20', examName: '安徽教师考编（体育）' });
+  }
+}
+
+// ==================== 路由 ====================
+let currentPage = 'home';
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-page="${page}"]`)?.classList.add('active');
+  const titles = { home:'仪表盘', plan:'备考计划', wrongbook:'错题本', exam:'真题模考', knowledge:'知识点库', calendar:'日程管理', settings:'设置' };
+  document.getElementById('pageTitle').textContent = titles[page] || '';
+  renderPage(page);
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ==================== 时钟 & 倒计时 ====================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('zh-CN',{hour12:false});
+  const settings = getSettings();
+  if (settings.examDate) {
+    const exam = new Date(settings.examDate + 'T00:00:00');
+    const diff = Math.ceil((exam - now) / 86400000);
+    document.getElementById('countdown').textContent = diff > 0 ? `距考试 ${diff} 天` : (diff === 0 ? '今天考试！' : '考试已过');
+  }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ==================== 渲染引擎 ====================
+function renderPage(page) {
+  const container = document.getElementById('content');
+  switch(page) {
+    case 'home': container.innerHTML = renderHome(); break;
+    case 'plan': container.innerHTML = renderPlan(); initPlanListeners(); break;
+    case 'wrongbook': container.innerHTML = renderWrongBook(); initWrongBookListeners(); break;
+    case 'exam': container.innerHTML = renderExam(); initExamListeners(); break;
+    case 'knowledge': container.innerHTML = renderKnowledge(); initKnowledgeListeners(); break;
+    case 'calendar': container.innerHTML = renderCalendar(); initCalendarListeners(); break;
+    case 'settings': container.innerHTML = renderSettings(); initSettingsListeners(); break;
+  }
+}
+
+// ==================== 1. 仪表盘 ====================
+function renderHome() {
+  const plans = getPlans();
+  const wrongBook = getWrongBook();
+  const stats = getWrongStats();
+  const events = getEvents();
+  const knowledge = getKnowledge();
+  const today = new Date().toISOString().slice(0,10);
+
+  // 计划统计
+  let jzTotal = 0, jzDone = 0, tyTotal = 0, tyDone = 0;
+  plans.forEach(p => {
+    const done = p.tasks.filter(t => t.done).length;
+    const total = p.tasks.length;
+    if (p.subject === 'jiaozong') { jzTotal += total; jzDone += done; }
+    else { tyTotal += total; tyDone += done; }
+  });
+
+  // 今日任务
+  const todayEvents = events.filter(e => e.date === today);
+
+  // 错题统计
+  const unmastered = wrongBook.filter(w => !w.mastered).length;
+
+  // 今日刷题
+  const todayStats = stats.dailyStats[today] || { done: 0, correct: 0 };
+
+  // 最近笔记
+  const recentNotes = [...knowledge].sort((a,b) => b.date.localeCompare(a.date)).slice(0,3);
+
+  let html = '';
+  // 统计卡片
+  html += '<div class="card-grid">';
+  html += `<div class="stat-card"><div class="stat-icon">📖</div><div class="stat-value">${jzDone}/${jzTotal}</div><div class="stat-label">教综完成率 ${jzTotal?Math.round(jzDone/jzTotal*100):0}%</div></div>`;
+  html += `<div class="stat-card"><div class="stat-icon">🏃</div><div class="stat-value">${tyDone}/${tyTotal}</div><div class="stat-label">体育学科完成率 ${tyTotal?Math.round(tyDone/tyTotal*100):0}%</div></div>`;
+  html += `<div class="stat-card"><div class="stat-icon">✏️</div><div class="stat-value">${unmastered}</div><div class="stat-label">待复习错题</div></div>`;
+  html += `<div class="stat-card"><div class="stat-icon">📊</div><div class="stat-value">${stats.totalCorrect}/${stats.totalDone}</div><div class="stat-label">总正确率 ${stats.totalDone?Math.round(stats.totalCorrect/stats.totalDone*100):0}%</div></div>`;
+  html += '</div>';
+
+  // 今日概览
+  html += '<div class="card-grid">';
+  html += '<div class="card"><div class="card-header">📅 今日日程</div>';
+  if (todayEvents.length === 0) html += '<p style="color:var(--text-light)">今日暂无日程安排</p>';
+  else todayEvents.forEach(e => html += `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>${esc(e.title)}</strong> <span style="color:var(--text-light);font-size:13px">${e.time||''}</span></div>`);
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-header">📝 今日刷题</div>';
+  html += `<div class="stat-value" style="font-size:24px">${todayStats.correct}/${todayStats.done}</div>`;
+  html += `<div class="stat-label">正确率 ${todayStats.done?Math.round(todayStats.correct/todayStats.done*100):0}%</div>`;
+  html += '</div>';
+  html += '</div>';
+
+  // 进度条
+  html += '<div class="card"><div class="card-header">📈 科目整体进度</div>';
+  html += `<div style="margin-bottom:16px"><div class="progress-label"><span>教育综合知识</span><span>${Math.round(jzDone/jzTotal*100)||0}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(jzDone/jzTotal*100)||0}%"></div></div></div>`;
+  html += `<div><div class="progress-label"><span>体育学科专业知识</span><span>${Math.round(tyDone/tyTotal*100)||0}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${Math.round(tyDone/tyTotal*100)||0}%"></div></div></div>`;
+  html += '</div>';
+
+  // 最近笔记
+  html += '<div class="card"><div class="card-header">📚 最近笔记 <button class="btn btn-sm btn-outline" onclick="navigate(\'knowledge\')">全部 →</button></div>';
+  if (recentNotes.length === 0) html += '<p style="color:var(--text-light)">暂无笔记</p>';
+  else recentNotes.forEach(n => html += `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${esc(n.title)}</strong> <span class="tag tag-blue">${esc(n.category)}</span><div style="font-size:12px;color:var(--text-light)">${n.date}</div></div>`);
+  html += '</div>';
+
+  // 快捷入口
+  html += '<div class="card"><div class="card-header">⚡ 快捷入口</div>';
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap">';
+  html += '<button class="btn btn-primary" onclick="navigate(\'plan\')">📋 开始学习</button>';
+  html += '<button class="btn btn-accent" onclick="navigate(\'wrongbook\')">✏️ 复习错题</button>';
+  html += '<button class="btn btn-outline" onclick="navigate(\'exam\')">📝 记录模考</button>';
+  html += '<button class="btn btn-outline" onclick="navigate(\'knowledge\')">📚 记笔记</button>';
+  html += '</div></div>';
+
+  return html;
+}
+
+// ==================== 2. 备考计划 ====================
+let planSubject = 'jiaozong';
+let planFilter = 'all';
+
+function renderPlan() {
+  const plans = getPlans().filter(p => p.subject === planSubject);
+  const subj = SUBJECTS[planSubject];
+  
+  let html = '';
+  // 科目标签
+  html += '<div class="subject-tabs">';
+  html += `<button class="subject-tab ${planSubject==='jiaozong'?'active':''}" onclick="planSubject='jiaozong';renderPage('plan');initPlanListeners()">📖 教育综合知识</button>`;
+  html += `<button class="subject-tab ${planSubject==='tiyu'?'active':''}" onclick="planSubject='tiyu';renderPage('plan');initPlanListeners()">🏃 体育学科专业知识</button>`;
+  html += '</div>';
+
+  // 筛选
+  html += '<div style="margin-bottom:16px;display:flex;gap:8px">';
+  html += `<button class="btn btn-sm ${planFilter==='all'?'btn-primary':'btn-outline'}" onclick="planFilter='all';renderPage('plan');initPlanListeners()">全部</button>`;
+  html += `<button class="btn btn-sm ${planFilter==='undone'?'btn-primary':'btn-outline'}" onclick="planFilter='undone';renderPage('plan');initPlanListeners()">未完成</button>`;
+  html += `<button class="btn btn-sm ${planFilter==='done'?'btn-primary':'btn-outline'}" onclick="planFilter='done';renderPage('plan');initPlanListeners()">已完成</button>`;
+  html += '</div>';
+
+  // 总体进度
+  let totalTasks = 0, doneTasks = 0;
+  plans.forEach(p => { totalTasks += p.tasks.length; doneTasks += p.tasks.filter(t=>t.done).length; });
+  html += `<div style="margin-bottom:20px"><div class="progress-label"><span><strong>${subj.name}</strong> 总进度</span><span>${doneTasks}/${totalTasks} (${totalTasks?Math.round(doneTasks/totalTasks*100):0}%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:${totalTasks?Math.round(doneTasks/totalTasks*100):0}%"></div></div></div>`;
+
+  // 章节列表
+  for (let ch of subj.chapters) {
+    const plan = plans.find(p => p.chapterId === ch.id);
+    const tasks = plan ? plan.tasks : [];
+    const done = tasks.filter(t => t.done).length;
+    const total = tasks.length;
+    if (planFilter === 'done' && done === 0 && total > 0) continue;
+    if (planFilter === 'undone' && done === total && total > 0) continue;
+
+    html += `<div class="chapter-card">`;
+    html += `<div class="chapter-header" onclick="toggleChapter(this)">`;
+    html += `<div><span class="title">${esc(ch.name)}</span><span style="margin-left:8px;font-size:12px;color:var(--text-light)">${total}项任务</span></div>`;
+    html += `<div class="meta">${done}/${total} · ${total?Math.round(done/total*100):0}%</div>`;
+    html += '</div>';
+    html += `<div class="chapter-body">`;
+    html += `<div style="margin-bottom:10px"><div class="progress-bar"><div class="progress-fill" style="width:${total?Math.round(done/total*100):0}%"></div></div></div>`;
+
+    tasks.forEach(t => {
+      html += `<div class="task-item">`;
+      html += `<input type="checkbox" class="task-checkbox" data-task-id="${t.id}" data-plan-id="${plan?.id}" data-chapter="${ch.id}" ${t.done?'checked':''} onchange="toggleTask(this)">`;
+      html += `<span class="task-title ${t.done?'done':''}">${esc(t.title)}</span>`;
+      html += `<div class="task-actions">`;
+      html += `<button title="删除" onclick="deleteTask('${plan?.id}','${t.id}')">🗑</button>`;
+      html += '</div></div>';
+    });
+    // 添加新任务
+    html += `<div style="display:flex;gap:8px;margin-top:10px">`;
+    html += `<input class="input" id="newTask_${ch.id}" placeholder="添加新任务..." style="flex:1;padding:6px 12px;font-size:13px">`;
+    html += `<button class="btn btn-sm btn-primary" onclick="addTask('${ch.id}')">+ 添加</button>`;
+    html += '</div>';
+
+    html += '</div></div>';
+  }
+  return html;
+}
+
+function initPlanListeners() {
+  // chapter toggle 用 onclick 已绑定
+}
+
+function toggleChapter(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('collapsed');
+}
+
+function toggleTask(cb) {
+  const planId = cb.dataset.planId;
+  const taskId = cb.dataset.taskId;
+  const chapterId = cb.dataset.chapter;
+  const plans = getPlans();
+  const plan = plans.find(p => p.id === planId);
+  if (!plan) {
+    // 创建新的plan记录
+    const subj = SUBJECTS[planSubject];
+    const ch = subj.chapters.find(c => c.id === chapterId);
+    const newPlan = { id:genId(), subject:planSubject, chapterId, chapterName:ch?.name||'', tasks:[{ id:taskId, title:'', done:true }] };
+    plans.push(newPlan);
+    setPlans(plans);
+    return;
+  }
+  const task = plan.tasks.find(t => t.id === taskId);
+  if (task) task.done = cb.checked;
+  setPlans(plans);
+  renderPage('plan');
+  initPlanListeners();
+}
+
+function addTask(chapterId) {
+  const input = document.getElementById('newTask_'+chapterId);
+  const title = input.value.trim();
+  if (!title) return;
+  const plans = getPlans();
+  let plan = plans.find(p => p.chapterId === chapterId && p.subject === planSubject);
+  const subj = SUBJECTS[planSubject];
+  const ch = subj.chapters.find(c => c.id === chapterId);
+  if (!plan) {
+    plan = { id:genId(), subject:planSubject, chapterId, chapterName:ch?.name||'', tasks:[] };
+    plans.push(plan);
+  }
+  plan.tasks.push({ id:genId(), title, done:false });
+  setPlans(plans);
+  input.value = '';
+  renderPage('plan');
+  initPlanListeners();
+}
+
+function deleteTask(planId, taskId) {
+  if (!confirm('确认删除此任务？')) return;
+  const plans = getPlans();
+  const plan = plans.find(p => p.id === planId);
+  if (!plan) return;
+  plan.tasks = plan.tasks.filter(t => t.id !== taskId);
+  setPlans(plans);
+  renderPage('plan');
+  initPlanListeners();
+}
+
+// ==================== 3. 错题本 ====================
+let wbTab = 'list'; // list | stats | review
+let wbFilterSubject = 'all';
+let wbFilterChapter = 'all';
+let wbFilterMastered = 'all';
+let reviewQueue = [];
+let reviewIndex = 0;
+let reviewShowAnswer = false;
+
+function renderWrongBook() {
+  const wrongBook = getWrongBook();
+  const stats = getWrongStats();
+  const subj = wbFilterSubject;
+
+  // 章节联动
+  const chapters = subj === 'all' ? 
+    [...SUBJECTS.jiaozong.chapters, ...SUBJECTS.tiyu.chapters] :
+    (subj === 'jiaozong' ? SUBJECTS.jiaozong.chapters : SUBJECTS.tiyu.chapters);
+
+  let filtered = wrongBook;
+  if (wbFilterSubject !== 'all') filtered = filtered.filter(w => w.subject === wbFilterSubject);
+  if (wbFilterChapter !== 'all') filtered = filtered.filter(w => w.chapter === wbFilterChapter);
+  if (wbFilterMastered !== 'all') filtered = filtered.filter(w => w.mastered === (wbFilterMastered === 'mastered'));
+
+  let html = '';
+  html += '<div class="wrongbook-tabs">';
+  html += `<button class="wb-tab ${wbTab==='list'?'active':''}" onclick="wbTab='list';renderPage('wrongbook');initWrongBookListeners()">📋 错题列表</button>`;
+  html += `<button class="wb-tab ${wbTab==='stats'?'active':''}" onclick="wbTab='stats';renderPage('wrongbook');initWrongBookListeners()">📊 统计分析</button>`;
+  html += `<button class="wb-tab ${wbTab==='review'?'active':''}" onclick="startReview();renderPage('wrongbook');initWrongBookListeners()">🔄 复习模式</button>`;
+  html += '</div>';
+
+  if (wbTab === 'list') {
+    // 筛选
+    html += '<div class="filter-bar">';
+    html += `<select class="select" style="width:auto" onchange="wbFilterSubject=this.value;renderPage('wrongbook');initWrongBookListeners()"><option value="all" ${wbFilterSubject==='all'?'selected':''}>全部科目</option><option value="jiaozong" ${wbFilterSubject==='jiaozong'?'selected':''}>教育综合知识</option><option value="tiyu" ${wbFilterSubject==='tiyu'?'selected':''}>体育学科专业知识</option></select>`;
+    html += `<select class="select" style="width:auto" onchange="wbFilterChapter=this.value;renderPage('wrongbook');initWrongBookListeners()"><option value="all">全部章节</option>`;
+    chapters.forEach(ch => html += `<option value="${ch.id}" ${wbFilterChapter===ch.id?'selected':''}>${esc(ch.name)}</option>`);
+    html += '</select>';
+    html += `<select class="select" style="width:auto" onchange="wbFilterMastered=this.value;renderPage('wrongbook');initWrongBookListeners()"><option value="all" ${wbFilterMastered==='all'?'selected':''}>全部状态</option><option value="unmastered" ${wbFilterMastered==='unmastered'?'selected':''}>未掌握</option><option value="mastered" ${wbFilterMastered==='mastered'?'selected':''}>已掌握</option></select>`;
+    html += `<button class="btn btn-accent" onclick="showAddWrongModal()">+ 录入错题</button>`;
+    html += '</div>';
+
+    // 统计摘要
+    html += `<div style="margin-bottom:16px;font-size:13px;color:var(--text-light)">共 ${filtered.length} 题，未掌握 ${filtered.filter(w=>!w.mastered).length} 题</div>`;
+
+    // 错题列表
+    if (filtered.length === 0) html += '<div class="card" style="text-align:center;padding:40px;color:var(--text-light)">暂无错题记录，点击"录入错题"开始</div>';
+    else filtered.forEach(w => {
+      html += `<div class="wrong-item">`;
+      html += `<div class="question">${esc(w.question)}</div>`;
+      if (w.options) html += `<div style="font-size:13px;margin-bottom:8px;color:var(--text-light)">${esc(w.options)}</div>`;
+      html += `<div class="answer"><span class="correct">✅ 正确答案：${esc(w.correctAnswer)}</span> &nbsp; <span class="wrong">❌ 你的答案：${esc(w.yourAnswer)}</span></div>`;
+      if (w.explanation) html += `<div class="explanation">💡 ${esc(w.explanation)}</div>`;
+      html += `<div class="meta-row">`;
+      html += `<span class="tag tag-blue">${w.subject==='jiaozong'?'教综':'体育学科'}</span>`;
+      html += `<span class="tag tag-gray">${esc(w.chapterName)}</span>`;
+      html += `<span class="tag tag-orange">${esc(w.type)}</span>`;
+      html += `<span class="tag tag-gray">${esc(w.source)}</span>`;
+      html += `<span style="font-size:12px;color:var(--text-light)">${w.date}</span>`;
+      html += `<button class="btn btn-sm ${w.mastered?'btn-success':'btn-outline'}" onclick="toggleMastered('${w.id}')">${w.mastered?'已掌握 ✓':'标记已掌握'}</button>`;
+      html += `<button class="btn btn-sm btn-danger" onclick="deleteWrong('${w.id}')">删除</button>`;
+      html += '</div></div>';
+    });
+  } else if (wbTab === 'stats') {
+    html += renderWrongStats(stats, wrongBook);
+  } else if (wbTab === 'review') {
+    html += renderReviewMode();
+  }
+
+  return html;
+}
+
+function initWrongBookListeners() {}
+
+function showAddWrongModal() {
+  const subjects = wbFilterSubject === 'all' ? ['jiaozong','tiyu'] : [wbFilterSubject];
+  let chapterOpts = '';
+  subjects.forEach(s => {
+    SUBJECTS[s].chapters.forEach(ch => {
+      chapterOpts += `<option value="${ch.id}" data-subj="${s}">${SUBJECTS[s].name} - ${ch.name}</option>`;
+    });
+  });
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `<div class="modal">
+    <h3>录入错题</h3>
+    <div class="form-group"><label>科目</label><select class="select" id="wb_subject"><option value="jiaozong">教育综合知识</option><option value="tiyu">体育学科专业知识</option></select></div>
+    <div class="form-group"><label>章节</label><select class="select" id="wb_chapter">${chapterOpts}</select></div>
+    <div class="form-group"><label>题型</label><select class="select" id="wb_type"><option>单选</option><option>多选</option><option>判断</option><option>填空</option><option>简答</option><option>论述</option></select></div>
+    <div class="form-group"><label>题干</label><textarea class="textarea" id="wb_question" rows="3"></textarea></div>
+    <div class="form-group"><label>选项（每行一个）</label><textarea class="textarea" id="wb_options" rows="3" placeholder="A. 选项一&#10;B. 选项二&#10;C. 选项三&#10;D. 选项四"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>正确答案</label><input class="input" id="wb_correct" placeholder="如：D"></div>
+      <div class="form-group"><label>你的答案</label><input class="input" id="wb_your" placeholder="如：C"></div>
+    </div>
+    <div class="form-group"><label>解析</label><textarea class="textarea" id="wb_explanation" rows="3"></textarea></div>
+    <div class="form-group"><label>来源</label><select class="select" id="wb_source"><option>章节练习</option><option>真题</option><option>模拟卷</option><option>冲刺卷</option></select></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">取消</button>
+      <button class="btn btn-primary" onclick="saveWrongBook()">保存</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+}
+
+function saveWrongBook() {
+  const subject = document.getElementById('wb_subject').value;
+  const chapterEl = document.getElementById('wb_chapter');
+  const chapterId = chapterEl.value;
+  const chapterOpt = chapterEl.selectedOptions[0];
+  const chapterName = chapterOpt ? chapterOpt.textContent.split(' - ').slice(1).join(' - ') : '';
+  const wrongBook = getWrongBook();
+  wrongBook.push({
+    id: genId(), subject, chapter: chapterId, chapterName,
+    type: document.getElementById('wb_type').value,
+    question: document.getElementById('wb_question').value,
+    options: document.getElementById('wb_options').value,
+    correctAnswer: document.getElementById('wb_correct').value,
+    yourAnswer: document.getElementById('wb_your').value,
+    explanation: document.getElementById('wb_explanation').value,
+    source: document.getElementById('wb_source').value,
+    mastered: false,
+    date: new Date().toISOString().slice(0,10)
+  });
+  setWrongBook(wrongBook);
+  document.querySelector('.modal-overlay')?.remove();
+  renderPage('wrongbook');
+  initWrongBookListeners();
+}
+
+function toggleMastered(id) {
+  const wrongBook = getWrongBook();
+  const item = wrongBook.find(w => w.id === id);
+  if (item) item.mastered = !item.mastered;
+  setWrongBook(wrongBook);
+  renderPage('wrongbook');
+  initWrongBookListeners();
+}
+
+function deleteWrong(id) {
+  if (!confirm('确认删除此错题？')) return;
+  const wrongBook = getWrongBook();
+  setWrongBook(wrongBook.filter(w => w.id !== id));
+  renderPage('wrongbook');
+  initWrongBookListeners();
+}
+
+function startReview() {
+  const wrongBook = getWrongBook().filter(w => !w.mastered);
+  reviewQueue = wrongBook.sort(() => Math.random() - 0.5);
+  reviewIndex = 0;
+  reviewShowAnswer = false;
+  wbTab = 'review';
+}
+
+function renderReviewMode() {
+  if (reviewQueue.length === 0) return '<div class="card" style="text-align:center;padding:60px"><p style="font-size:18px;margin-bottom:16px">🎉 所有错题已掌握！</p><button class="btn btn-primary" onclick="wbTab=\'list\';renderPage(\'wrongbook\');initWrongBookListeners()">返回列表</button></div>';
+  
+  const w = reviewQueue[reviewIndex];
+  let html = `<div class="review-card">`;
+  html += `<div class="q-num">第 ${reviewIndex+1} / ${reviewQueue.length} 题 · ${w.subject==='jiaozong'?'教育综合知识':'体育学科专业知识'} · ${esc(w.chapterName)}</div>`;
+  html += `<div class="q-text">${esc(w.question)}</div>`;
+  if (w.options) {
+    html += '<div style="font-size:14px;line-height:2;margin-bottom:16px;color:var(--text-light)">';
+    w.options.split('\n').forEach(opt => html += `<div>${esc(opt)}</div>`);
+    html += '</div>';
+  }
+  if (!reviewShowAnswer) {
+    html += `<button class="btn btn-accent show-answer-btn" onclick="reviewShowAnswer=true;renderPage('wrongbook');initWrongBookListeners()">🔍 查看答案</button>`;
+  } else {
+    html += `<div class="answer-reveal show">`;
+    html += `<div style="margin-bottom:8px"><span style="color:var(--success);font-weight:600">✅ 正确答案：${esc(w.correctAnswer)}</span></div>`;
+    html += `<div style="margin-bottom:8px"><span style="color:var(--danger);font-weight:600">❌ 你的答案：${esc(w.yourAnswer)}</span></div>`;
+    if (w.explanation) html += `<div style="background:#fff;padding:12px;border-radius:6px;font-size:14px">💡 ${esc(w.explanation)}</div>`;
+    html += '</div>';
+    html += '<div class="review-actions">';
+    html += `<button class="btn btn-success" onclick="reviewMarkMastered('${w.id}')">✅ 已掌握</button>`;
+    html += `<button class="btn btn-outline" onclick="reviewNext()">⏭ 下一题</button>`;
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function reviewMarkMastered(id) {
+  const wrongBook = getWrongBook();
+  const item = wrongBook.find(w => w.id === id);
+  if (item) item.mastered = true;
+  setWrongBook(wrongBook);
+  reviewShowAnswer = false;
+  reviewNext();
+}
+
+function reviewNext() {
+  reviewShowAnswer = false;
+  reviewIndex++;
+  if (reviewIndex >= reviewQueue.length) {
+    wbTab = 'list';
+    renderPage('wrongbook');
+    initWrongBookListeners();
+    return;
+  }
+  renderPage('wrongbook');
+  initWrongBookListeners();
+}
+
+// ==================== 错题统计图表 ====================
+function renderWrongStats(stats, wrongBook) {
+  let html = '<div class="card-grid">';
+  html += `<div class="stat-card"><div class="stat-value">${stats.totalDone}</div><div class="stat-label">总刷题量</div></div>`;
+  html += `<div class="stat-card"><div class="stat-value">${stats.totalDone?Math.round(stats.totalCorrect/stats.totalDone*100):0}%</div><div class="stat-label">总正确率</div></div>`;
+  html += `<div class="stat-card"><div class="stat-value">${wrongBook.length}</div><div class="stat-label">总错题数</div></div>`;
+  html += `<div class="stat-card"><div class="stat-value">${wrongBook.filter(w=>w.mastered).length}</div><div class="stat-label">已掌握</div></div>`;
+  html += '</div>';
+
+  // 按科目统计
+  const jzWrong = wrongBook.filter(w => w.subject === 'jiaozong').length;
+  const tyWrong = wrongBook.filter(w => w.subject === 'tiyu').length;
+  html += '<div class="card"><div class="card-header">📊 按科目错题分布</div><div class="chart-container">';
+  html += renderBarChart([{label:'教育综合知识',value:jzWrong,color:'#2b6cb0'},{label:'体育学科专业知识',value:tyWrong,color:'#ed8936'}]);
+  html += '</div></div>';
+
+  // 按章节统计
+  const chapterStats = {};
+  wrongBook.forEach(w => {
+    const key = w.chapterName || w.chapter;
+    chapterStats[key] = (chapterStats[key] || 0) + 1;
+  });
+  const chData = Object.entries(chapterStats).sort((a,b) => b[1]-a[1]).slice(0,10).map(([k,v]) => ({label:k,value:v,color:'#1a365d'}));
+  html += '<div class="card"><div class="card-header">📊 按章节错题分布 (Top 10)</div><div class="chart-container">';
+  html += renderBarChart(chData, true);
+  html += '</div></div>';
+
+  // 趋势图
+  const sortedDates = Object.keys(stats.dailyStats).sort().slice(-14);
+  if (sortedDates.length > 0) {
+    html += '<div class="card"><div class="card-header">📈 近14天正确率趋势</div><div class="chart-container">';
+    html += renderTrendChart(sortedDates.map(d => ({
+      label: d.slice(5),
+      value: stats.dailyStats[d].done ? Math.round(stats.dailyStats[d].correct/stats.dailyStats[d].done*100) : 0
+    })));
+    html += '</div></div>';
+  }
+
+  // 手动录入刷题统计
+  html += '<div class="card"><div class="card-header">📝 手动录入刷题统计</div>';
+  html += '<div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">';
+  html += '<div><label style="font-size:12px;color:var(--text-light)">做题数</label><input class="input" id="stat_done" type="number" min="1" value="10" style="width:80px"></div>';
+  html += '<div><label style="font-size:12px;color:var(--text-light)">正确数</label><input class="input" id="stat_correct" type="number" min="0" value="7" style="width:80px"></div>';
+  html += '<div><button class="btn btn-accent btn-sm" onclick="recordDailyStats()">记录</button></div>';
+  html += '</div></div>';
+
+  return html;
+}
+
+function recordDailyStats() {
+  const done = parseInt(document.getElementById('stat_done').value) || 0;
+  const correct = parseInt(document.getElementById('stat_correct').value) || 0;
+  if (done <= 0 || correct > done) { alert('请检查输入'); return; }
+  const stats = getWrongStats();
+  const today = new Date().toISOString().slice(0,10);
+  stats.totalDone += done;
+  stats.totalCorrect += correct;
+  if (!stats.dailyStats[today]) stats.dailyStats[today] = { done:0, correct:0 };
+  stats.dailyStats[today].done += done;
+  stats.dailyStats[today].correct += correct;
+  setWrongStats(stats);
+  renderPage('wrongbook');
+  initWrongBookListeners();
+}
+
+// ==================== SVG 图表 ====================
+function renderBarChart(data, horizontal) {
+  const w = 500, h = horizontal ? Math.max(200, data.length*30) : 220;
+  const pad = { top:20, right:20, bottom:horizontal?10:50, left:horizontal?120:40 };
+  const chartW = w - pad.left - pad.right;
+  const chartH = h - pad.top - pad.bottom;
+  const maxVal = Math.max(...data.map(d=>d.value), 1);
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">`;
+  if (horizontal) {
+    const barH = Math.min(24, chartH / data.length - 4);
+    data.forEach((d, i) => {
+      const bw = (d.value / maxVal) * chartW;
+      const y = pad.top + i * (chartH / data.length) + (chartH/data.length - barH)/2;
+      svg += `<text x="${pad.left-8}" y="${y+barH/2+4}" text-anchor="end" font-size="11" fill="#718096">${d.label.slice(0,8)}</text>`;
+      svg += `<rect x="${pad.left}" y="${y}" width="${bw}" height="${barH}" rx="3" fill="${d.color}" opacity="0.85"/>`;
+      svg += `<text x="${pad.left+bw+4}" y="${y+barH/2+4}" font-size="11" fill="#2d3748">${d.value}</text>`;
+    });
+  } else {
+    const barW = Math.min(40, chartW / data.length - 8);
+    data.forEach((d, i) => {
+      const bh = (d.value / maxVal) * chartH;
+      const x = pad.left + i * (chartW / data.length) + (chartW/data.length - barW)/2;
+      svg += `<rect x="${x}" y="${pad.top+chartH-bh}" width="${barW}" height="${bh}" rx="3" fill="${d.color}" opacity="0.85"/>`;
+      svg += `<text x="${x+barW/2}" y="${pad.top+chartH+16}" text-anchor="middle" font-size="10" fill="#718096">${d.label.slice(0,6)}</text>`;
+      svg += `<text x="${x+barW/2}" y="${pad.top+chartH-bh-4}" text-anchor="middle" font-size="11" fill="#2d3748">${d.value}</text>`;
+    });
+  }
+  svg += '</svg>';
+  return svg;
+}
+
+function renderTrendChart(data) {
+  const w = 500, h = 220;
+  const pad = { top:20, right:20, bottom:30, left:40 };
+  const chartW = w - pad.left - pad.right;
+  const chartH = h - pad.top - pad.bottom;
+  const maxVal = Math.max(...data.map(d=>d.value), 10);
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}">`;
+  // 网格线
+  for (let i=0; i<=4; i++) {
+    const y = pad.top + (chartH/4)*i;
+    svg += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    svg += `<text x="${pad.left-4}" y="${y+4}" text-anchor="end" font-size="10" fill="#a0aec0">${Math.round(maxVal*(4-i)/4)}</text>`;
+  }
+  // 折线
+  let points = '';
+  data.forEach((d, i) => {
+    const x = pad.left + (chartW/(data.length-1||1)) * i;
+    const y = pad.top + chartH - (d.value/maxVal)*chartH;
+    points += `${x},${y} `;
+  });
+  svg += `<polyline points="${points.trim()}" fill="none" stroke="#ed8936" stroke-width="2.5" stroke-linejoin="round"/>`;
+  // 点
+  data.forEach((d, i) => {
+    const x = pad.left + (chartW/(data.length-1||1)) * i;
+    const y = pad.top + chartH - (d.value/maxVal)*chartH;
+    svg += `<circle cx="${x}" cy="${y}" r="4" fill="#ed8936"/>`;
+  });
+  // 标签
+  data.forEach((d, i) => {
+    if (i % Math.ceil(data.length/7) === 0 || i === data.length-1) {
+      const x = pad.left + (chartW/(data.length-1||1)) * i;
+      svg += `<text x="${x}" y="${h-8}" text-anchor="middle" font-size="9" fill="#a0aec0">${d.label}</text>`;
+    }
+  });
+  svg += '</svg>';
+  return svg;
+}
+
+// ==================== 4. 真题模考 ====================
+let examFilterSubject = 'all';
+
+function renderExam() {
+  const exams = getExams();
+  let filtered = examFilterSubject === 'all' ? exams : exams.filter(e => e.subject === examFilterSubject);
+  filtered.sort((a,b) => b.date.localeCompare(a.date));
+
+  let html = '';
+  html += '<div class="filter-bar">';
+  html += `<select class="select" style="width:auto" onchange="examFilterSubject=this.value;renderPage('exam');initExamListeners()"><option value="all" ${examFilterSubject==='all'?'selected':''}>全部科目</option><option value="jiaozong" ${examFilterSubject==='jiaozong'?'selected':''}>教育综合知识</option><option value="tiyu" ${examFilterSubject==='tiyu'?'selected':''}>体育学科专业知识</option></select>`;
+  html += `<button class="btn btn-accent" onclick="showAddExamModal()">+ 记录考试</button>`;
+  html += '</div>';
+
+  // 统计卡片
+  if (filtered.length > 0) {
+    const avgScore = Math.round(filtered.reduce((s,e)=>s+e.score,0)/filtered.length);
+    const maxScore = Math.max(...filtered.map(e=>e.score));
+    html += '<div class="card-grid">';
+    html += `<div class="stat-card"><div class="stat-value">${filtered.length}</div><div class="stat-label">模考次数</div></div>`;
+    html += `<div class="stat-card"><div class="stat-value">${avgScore}</div><div class="stat-label">平均分</div></div>`;
+    html += `<div class="stat-card"><div class="stat-value">${maxScore}</div><div class="stat-label">最高分</div></div>`;
+    html += '</div>';
+
+    // 趋势图
+    html += '<div class="card"><div class="card-header">📈 分数趋势</div><div class="chart-container">';
+    html += renderTrendChart(filtered.map(e => ({ label: e.date.slice(5), value: Math.round(e.score/e.fullScore*100) })));
+    html += '</div></div>';
+  }
+
+  // 考试列表
+  html += '<div class="card"><div class="card-header">📝 考试记录</div>';
+  if (filtered.length === 0) html += '<p style="color:var(--text-light);text-align:center;padding:20px">暂无考试记录</p>';
+  else {
+    html += '<table style="width:100%;border-collapse:collapse">';
+    html += '<thead><tr style="text-align:left;border-bottom:2px solid var(--border)"><th style="padding:8px">名称</th><th>科目</th><th>分数</th><th>用时</th><th>日期</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+    filtered.forEach(e => {
+      html += `<tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 8px"><strong>${esc(e.name)}</strong></td>
+        <td>${e.subject==='jiaozong'?'教综':'体育学科'}</td>
+        <td><span style="font-weight:600;color:${e.score/e.fullScore>=0.7?'var(--success)':'var(--accent)'}">${e.score}</span>/${e.fullScore} (${Math.round(e.score/e.fullScore*100)}%)</td>
+        <td>${e.duration||'-'}min</td>
+        <td>${e.date}</td>
+        <td style="font-size:13px;color:var(--text-light)">${esc(e.note||'')}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="deleteExam('${e.id}')">删除</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function initExamListeners() {}
+
+function showAddExamModal() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `<div class="modal"><h3>记录考试</h3>
+    <div class="form-group"><label>科目</label><select class="select" id="exam_subject"><option value="jiaozong">教育综合知识</option><option value="tiyu">体育学科专业知识</option></select></div>
+    <div class="form-group"><label>考试名称/年份</label><input class="input" id="exam_name" placeholder="如：2025安徽统考教综真题"></div>
+    <div class="form-row">
+      <div class="form-group"><label>满分</label><input class="input" id="exam_full" type="number" value="120"></div>
+      <div class="form-group"><label>得分</label><input class="input" id="exam_score" type="number" value="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>用时(分钟)</label><input class="input" id="exam_duration" type="number" value="120"></div>
+      <div class="form-group"><label>日期</label><input class="input" id="exam_date" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <div class="form-group"><label>备注</label><input class="input" id="exam_note" placeholder="考试心得..."></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">取消</button>
+      <button class="btn btn-primary" onclick="saveExam()">保存</button>
+    </div></div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+}
+
+function saveExam() {
+  const exams = getExams();
+  exams.push({
+    id: genId(),
+    subject: document.getElementById('exam_subject').value,
+    name: document.getElementById('exam_name').value,
+    fullScore: parseInt(document.getElementById('exam_full').value) || 120,
+    score: parseInt(document.getElementById('exam_score').value) || 0,
+    duration: parseInt(document.getElementById('exam_duration').value) || 0,
+    date: document.getElementById('exam_date').value,
+    note: document.getElementById('exam_note').value
+  });
+  setExams(exams);
+  document.querySelector('.modal-overlay')?.remove();
+  renderPage('exam');
+  initExamListeners();
+}
+
+function deleteExam(id) {
+  if (!confirm('确认删除此考试记录？')) return;
+  setExams(getExams().filter(e => e.id !== id));
+  renderPage('exam');
+  initExamListeners();
+}
+
+// ==================== 5. 知识点库 ====================
+let kdFilterCategory = 'all';
+let kdSearch = '';
+let kdSelectedId = null;
+let kdEditing = false;
+
+function renderKnowledge() {
+  let knowledge = getKnowledge();
+  if (kdFilterCategory !== 'all') knowledge = knowledge.filter(k => k.category === kdFilterCategory);
+  if (kdSearch) {
+    const q = kdSearch.toLowerCase();
+    knowledge = knowledge.filter(k => k.title.toLowerCase().includes(q) || k.content.toLowerCase().includes(q));
+  }
+  knowledge.sort((a,b) => b.date.localeCompare(a.date));
+
+  const selected = knowledge.find(k => k.id === kdSelectedId);
+
+  let html = '';
+  html += '<div class="filter-bar">';
+  html += `<select class="select" style="width:auto" onchange="kdFilterCategory=this.value;renderPage('knowledge');initKnowledgeListeners()"><option value="all">全部分类</option><option value="教育时政">教育时政</option><option value="体育政策法规">体育政策法规</option><option value="教育法律法规">教育法律法规</option><option value="重要会议/文件">重要会议/文件</option><option value="专业概念">专业概念</option></select>`;
+  html += `<input class="input" style="width:auto;flex:1;max-width:300px" placeholder="🔍 搜索知识点..." value="${esc(kdSearch)}" id="kd_search" oninput="kdSearch=this.value;renderPage('knowledge');initKnowledgeListeners()">`;
+  html += `<button class="btn btn-accent" onclick="createKnowledge()">+ 新建</button>`;
+  html += '</div>';
+
+  html += '<div class="knowledge-layout">';
+  // 左侧列表
+  html += '<div class="knowledge-list" style="border:1px solid var(--border);border-radius:var(--radius);padding:10px">';
+  if (knowledge.length === 0) html += '<div style="text-align:center;padding:40px;color:var(--text-light)">暂无知识点</div>';
+  else knowledge.forEach(k => {
+    html += `<div class="knowledge-item ${k.id===kdSelectedId?'selected':''}" onclick="selectKnowledge('${k.id}')">`;
+    html += `<div class="title">${esc(k.title)}</div>`;
+    html += `<div class="meta"><span class="tag tag-blue">${esc(k.category)}</span> ${k.tags?.map(t=>`<span class="tag tag-gray">${esc(t)}</span>`).join('')||''}</div>`;
+    html += `<div class="meta">${k.date}</div>`;
+    html += '</div>';
+  });
+  html += '</div>';
+
+  // 右侧编辑区
+  html += '<div class="knowledge-editor">';
+  if (selected && kdEditing) {
+    html += `<div class="form-group"><label>标题</label><input class="input" id="kd_title" value="${esc(selected.title)}"></div>`;
+    html += `<div class="form-row"><div class="form-group"><label>分类</label><select class="select" id="kd_category"><option>教育时政</option><option>体育政策法规</option><option>教育法律法规</option><option>重要会议/文件</option><option>专业概念</option></select></div>`;
+    html += `<div class="form-group"><label>标签（逗号分隔）</label><input class="input" id="kd_tags" value="${esc((selected.tags||[]).join(','))}"></div></div>`;
+    html += `<div class="form-group"><label>正文（支持 Markdown）</label><textarea class="textarea" id="kd_content" style="min-height:300px">${esc(selected.content)}</textarea></div>`;
+    html += '<div style="display:flex;gap:10px">';
+    html += `<button class="btn btn-primary" onclick="saveKnowledge('${selected.id}')">💾 保存</button>`;
+    html += `<button class="btn btn-outline" onclick="kdEditing=false;renderPage('knowledge');initKnowledgeListeners()">取消</button>`;
+    html += `<button class="btn btn-danger" onclick="deleteKnowledge('${selected.id}')">🗑 删除</button>`;
+    html += '</div>';
+  } else if (selected) {
+    html += `<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px">`;
+    html += `<h3 style="margin:0">${esc(selected.title)}</h3>`;
+    html += `<div><button class="btn btn-outline btn-sm" onclick="kdEditing=true;renderPage('knowledge');initKnowledgeListeners()">✏️ 编辑</button></div>`;
+    html += '</div>';
+    html += `<div style="margin-bottom:12px"><span class="tag tag-blue">${esc(selected.category)}</span> ${(selected.tags||[]).map(t=>`<span class="tag tag-gray">${esc(t)}</span>`).join('')}</div>`;
+    html += `<div style="font-size:12px;color:var(--text-light);margin-bottom:16px">创建于 ${selected.date}</div>`;
+    html += `<div class="markdown-body">${renderMarkdown(selected.content)}</div>`;
+  } else {
+    html += '<div style="text-align:center;padding:60px;color:var(--text-light)">👈 选择左侧知识点查看或编辑<br>或点击"新建"创建新知识点</div>';
+  }
+  html += '</div></div>';
+
+  return html;
+}
+
+function initKnowledgeListeners() {
+  if (kdEditing) {
+    const catEl = document.getElementById('kd_category');
+    if (catEl) {
+      const selected = getKnowledge().find(k => k.id === kdSelectedId);
+      if (selected) catEl.value = selected.category;
+    }
+  }
+}
+
+function selectKnowledge(id) {
+  kdSelectedId = id;
+  kdEditing = false;
+  renderPage('knowledge');
+  initKnowledgeListeners();
+}
+
+function createKnowledge() {
+  const knowledge = getKnowledge();
+  const newItem = { id:genId(), title:'新知识点', category:'教育时政', tags:[], content:'', date:new Date().toISOString().slice(0,10) };
+  knowledge.unshift(newItem);
+  setKnowledge(knowledge);
+  kdSelectedId = newItem.id;
+  kdEditing = true;
+  renderPage('knowledge');
+  initKnowledgeListeners();
+}
+
+function saveKnowledge(id) {
+  const knowledge = getKnowledge();
+  const item = knowledge.find(k => k.id === id);
+  if (!item) return;
+  item.title = document.getElementById('kd_title').value;
+  item.category = document.getElementById('kd_category').value;
+  item.tags = document.getElementById('kd_tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  item.content = document.getElementById('kd_content').value;
+  setKnowledge(knowledge);
+  kdEditing = false;
+  renderPage('knowledge');
+  initKnowledgeListeners();
+}
+
+function deleteKnowledge(id) {
+  if (!confirm('确认删除此知识点？')) return;
+  setKnowledge(getKnowledge().filter(k => k.id !== id));
+  kdSelectedId = null;
+  kdEditing = false;
+  renderPage('knowledge');
+  initKnowledgeListeners();
+}
+
+// ==================== Markdown 渲染 ====================
+function renderMarkdown(text) {
+  if (!text) return '';
+  let html = esc(text);
+  // 代码块
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, '<pre style="background:#edf2f7;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px"><code>$2</code></pre>');
+  // 行内代码
+  html = html.replace(/`([^`]+)`/g, '<code style="background:#edf2f7;padding:2px 6px;border-radius:4px;font-size:13px">$1</code>');
+  // 标题
+  html = html.replace(/^### (.+)$/gm, '<h4 style="margin:16px 0 8px">$1</h4>');
+  html = html.replace(/^## (.+)$/gm, '<h3 style="margin:18px 0 10px">$1</h3>');
+  html = html.replace(/^# (.+)$/gm, '<h2 style="margin:20px 0 12px">$1</h2>');
+  // 粗体/斜体
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // 列表
+  html = html.replace(/^- (.+)$/gm, '<li style="margin-left:20px">$1</li>');
+  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin-left:20px">$1</li>');
+  html = html.replace(/((?:<li[^>]*>.*<\/li>\n?)+)/g, '<ul style="margin:8px 0">$1</ul>');
+  // 引用
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote style="border-left:3px solid var(--accent);padding:4px 12px;margin:8px 0;color:var(--text-light)">$1</blockquote>');
+  // 段落
+  html = html.replace(/\n\n/g, '</p><p>');
+  html = '<p>' + html + '</p>';
+  html = html.replace(/<p>\s*<\/p>/g, '');
+  // 清理列表中的p标签
+  html = html.replace(/<p>(<ul>[\s\S]*?<\/ul>)<\/p>/g, '$1');
+  return html;
+}
+
+// ==================== 6. 日程管理 ====================
+let calYear, calMonth;
+let calSelectedDate = new Date().toISOString().slice(0,10);
+
+function renderCalendar() {
+  const now = new Date();
+  calYear = calYear || now.getFullYear();
+  calMonth = calMonth !== undefined ? calMonth : now.getMonth();
+
+  const events = getEvents();
+  const today = now.toISOString().slice(0,10);
+
+  let html = '';
+  // 导航
+  html += '<div class="calendar-nav">';
+  html += `<button onclick="calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderPage('calendar');initCalendarListeners()">◀</button>`;
+  html += `<span style="font-size:18px;font-weight:700">${calYear}年 ${calMonth+1}月</span>`;
+  html += `<button onclick="calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderPage('calendar');initCalendarListeners()">▶</button>`;
+  html += `<button class="btn btn-sm btn-outline" onclick="calYear=${now.getFullYear()};calMonth=${now.getMonth()};renderPage('calendar');initCalendarListeners()">今天</button>`;
+  html += '</div>';
+
+  // 日历网格
+  const days = ['日','一','二','三','四','五','六'];
+  html += '<div class="calendar-grid">';
+  days.forEach(d => html += `<div class="calendar-day-header">${d}</div>`);
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+  // 上月填充
+  for (let i = firstDay-1; i >= 0; i--) {
+    const d = daysInPrev - i;
+    const dateStr = `${calYear}-${String(calMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasEvents = events.some(e => e.date === dateStr);
+    html += `<div class="calendar-day other-month ${hasEvents?'has-events':''}">${d}</div>`;
+  }
+
+  // 当月
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === today;
+    const isSelected = dateStr === calSelectedDate;
+    const hasEvents = events.some(e => e.date === dateStr);
+    html += `<div class="calendar-day ${isToday?'today':''} ${isSelected?'selected':''} ${hasEvents?'has-events':''}" onclick="selectCalendarDay('${dateStr}')">${d}</div>`;
+  }
+
+  // 下月填充
+  const remaining = 7 - ((firstDay + daysInMonth) % 7);
+  if (remaining < 7) {
+    for (let d = 1; d <= remaining; d++) {
+      const dateStr = `${calYear}-${String(calMonth+2).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const hasEvents = events.some(e => e.date === dateStr);
+      html += `<div class="calendar-day other-month ${hasEvents?'has-events':''}">${d}</div>`;
+    }
+  }
+  html += '</div>';
+
+  // 当日日程
+  html += '<div class="card" style="margin-top:20px">';
+  html += `<div class="card-header">📅 ${calSelectedDate} 日程 <button class="btn btn-sm btn-accent" onclick="showAddEventModal()">+ 添加</button></div>`;
+  const dayEvents = events.filter(e => e.date === calSelectedDate);
+  if (dayEvents.length === 0) html += '<p style="color:var(--text-light)">当日暂无日程</p>';
+  else dayEvents.forEach(e => {
+    html += `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">`;
+    html += `<div><strong>${esc(e.title)}</strong> <span style="color:var(--text-light);font-size:13px">${e.time||''}</span> ${e.subject?`<span class="tag tag-blue">${e.subject==='jiaozong'?'教综':'体育学科'}</span>`:''}<div style="font-size:12px;color:var(--text-light)">${esc(e.note||'')}</div></div>`;
+    html += `<button class="btn btn-sm btn-danger" onclick="deleteEvent('${e.id}')">删除</button>`;
+    html += '</div>';
+  });
+  html += '</div>';
+
+  return html;
+}
+
+function initCalendarListeners() {}
+
+function selectCalendarDay(dateStr) {
+  calSelectedDate = dateStr;
+  const d = new Date(dateStr + 'T00:00:00');
+  calYear = d.getFullYear();
+  calMonth = d.getMonth();
+  renderPage('calendar');
+  initCalendarListeners();
+}
+
+function showAddEventModal() {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `<div class="modal"><h3>添加日程 - ${calSelectedDate}</h3>
+    <div class="form-group"><label>标题</label><input class="input" id="ev_title" placeholder="如：教育学原理学习"></div>
+    <div class="form-row">
+      <div class="form-group"><label>时间段</label><input class="input" id="ev_time" placeholder="如：08:00-10:00"></div>
+      <div class="form-group"><label>关联科目</label><select class="select" id="ev_subject"><option value="">无</option><option value="jiaozong">教育综合知识</option><option value="tiyu">体育学科专业知识</option></select></div>
+    </div>
+    <div class="form-group"><label>备注</label><input class="input" id="ev_note" placeholder="备注..."></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">取消</button>
+      <button class="btn btn-primary" onclick="saveEvent()">保存</button>
+    </div></div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+}
+
+function saveEvent() {
+  const events = getEvents();
+  events.push({
+    id: genId(),
+    title: document.getElementById('ev_title').value,
+    time: document.getElementById('ev_time').value,
+    subject: document.getElementById('ev_subject').value,
+    note: document.getElementById('ev_note').value,
+    date: calSelectedDate
+  });
+  setEvents(events);
+  document.querySelector('.modal-overlay')?.remove();
+  renderPage('calendar');
+  initCalendarListeners();
+}
+
+function deleteEvent(id) {
+  if (!confirm('确认删除此日程？')) return;
+  setEvents(getEvents().filter(e => e.id !== id));
+  renderPage('calendar');
+  initCalendarListeners();
+}
+
+// ==================== 7. 设置 ====================
+function renderSettings() {
+  const settings = getSettings();
+  let html = '<div class="card"><div class="card-header">⚙️ 考试设置</div>';
+  html += `<div class="form-group"><label>考试名称</label><input class="input" id="set_examName" value="${esc(settings.examName)}"></div>`;
+  html += `<div class="form-group"><label>考试日期（用于倒计时）</label><input class="input" id="set_examDate" type="date" value="${settings.examDate}"></div>`;
+  html += `<button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>`;
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-header">💾 数据管理</div>';
+  html += '<div style="display:flex;gap:10px;flex-wrap:wrap">';
+  html += '<button class="btn btn-accent" onclick="exportAllData()">📥 导出全部数据</button>';
+  html += '<button class="btn btn-outline" onclick="document.getElementById(\'importFile\').click()">📤 导入数据</button>';
+  html += '<input type="file" id="importFile" style="display:none" accept=".json" onchange="importAllData(this)">';
+  html += '<button class="btn btn-danger" onclick="clearAllData()">🗑 清除全部数据</button>';
+  html += '</div>';
+  html += '<p style="font-size:12px;color:var(--text-light);margin-top:12px">数据存储在浏览器本地，建议定期导出备份。清除数据不可恢复！</p>';
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-header">ℹ️ 关于</div>';
+  html += '<p style="font-size:14px"><strong>安徽体育教师考编工作台</strong> v1.0</p>';
+  html += '<p style="font-size:13px;color:var(--text-light)">专为安徽省体育教师编制考试打造的个人备考工作台。</p>';
+  html += '<p style="font-size:13px;color:var(--text-light)">包含：备考计划 · 错题本 · 真题模考 · 知识点积累 · 日程管理</p>';
+  html += '</div>';
+  return html;
+}
+
+function initSettingsListeners() {}
+
+function saveSettings() {
+  setSettings({
+    examDate: document.getElementById('set_examDate').value,
+    examName: document.getElementById('set_examName').value
+  });
+  updateClock();
+  alert('设置已保存！');
+}
+
+function exportAllData() {
+  const data = {
+    version: '1.0',
+    exportDate: new Date().toISOString(),
+    plans: getPlans(),
+    wrongbook: getWrongBook(),
+    wrongStats: getWrongStats(),
+    exams: getExams(),
+    knowledge: getKnowledge(),
+    events: getEvents(),
+    settings: getSettings()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `考编数据备份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importAllData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.version) { alert('无效的备份文件'); return; }
+      if (confirm('导入将覆盖当前所有数据，确认继续？')) {
+        setPlans(data.plans || []);
+        setWrongBook(data.wrongbook || []);
+        setWrongStats(data.wrongStats || { totalDone: 0, totalCorrect: 0, dailyStats: {} });
+        setExams(data.exams || []);
+        setKnowledge(data.knowledge || []);
+        setEvents(data.events || []);
+        setSettings(data.settings || { examDate: '', examName: '安徽教师考编' });
+        updateClock();
+        alert('数据导入成功！');
+        renderPage('settings');
+        initSettingsListeners();
+      }
+    } catch { alert('文件格式错误'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (confirm('⚠️ 确认清除全部数据？此操作不可恢复！\n\n建议先导出备份。')) {
+    if (confirm('再次确认：清除所有备考数据？')) {
+      Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+      initSampleData();
+      updateClock();
+      alert('数据已重置为初始状态');
+      renderPage('settings');
+      initSettingsListeners();
+    }
+  }
+}
+
+// ==================== 工具函数 ====================
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ==================== 初始化 ====================
+function init() {
+  initSampleData();
+  updateClock();
+
+  // 导航事件
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.page));
+  });
+
+  // Hash 路由
+  window.addEventListener('hashchange', () => {
+    const page = location.hash.slice(1) || 'home';
+    navigate(page);
+  });
+
+  // 初始页面
+  const initPage = location.hash.slice(1) || 'home';
+  navigate(initPage);
+}
+
+init();
+</script>
+</body>
+</html>
